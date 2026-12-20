@@ -4,6 +4,7 @@ import cityImprovementSell from './Rules/CityImprovement/sell';
 import playerAction from './Rules/Player/action';
 import playerAdded from './Rules/Player/added';
 import processYields from './Rules/City/process-yield';
+import treasuryIncome from './Rules/Treasury/income';
 import treasuryUpdated from './Rules/Player/treasury-updated';
 import { Game, defaultGame } from '@civ-clone/core-game';
 
@@ -27,6 +28,7 @@ export const register = (game: Game): void =>
       game.engine,
       game.playerGovernments
     ),
+    ...treasuryIncome(game.cities, game.playerGovernments),
     ...treasuryUpdated(game.engine)
   );
 

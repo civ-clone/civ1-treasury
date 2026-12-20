@@ -13,6 +13,8 @@ import RuleRegistry from '@civ-clone/core-rule/RuleRegistry';
 import Yield from '@civ-clone/core-city/Rules/Yield';
 import { expect } from 'chai';
 import processYield from '../Rules/City/process-yield';
+import CityRegistry from '@civ-clone/core-city/CityRegistry';
+import treasuryIncome from '../Rules/Treasury/income';
 import { reduceYield } from '@civ-clone/core-yield/lib/reduceYields';
 import setUpCity from '@civ-clone/civ1-city/tests/lib/setUpCity';
 
@@ -58,7 +60,16 @@ describe('City.process-yield', (): void => {
         )
       );
 
-      const cityYields = city.yields();
+      const cityRegistry = new CityRegistry();
+
+      cityRegistry.register(city);
+      ruleRegistry.register(
+        ...treasuryIncome(cityRegistry, playerGovernmentRegistry)
+      );
+
+      // What it's counted to gain is what it then gains.
+      const forecast = playerTreasury.perTurn(),
+        cityYields = city.yields();
 
       ruleRegistry.process(
         ProcessYield,
@@ -68,6 +79,7 @@ describe('City.process-yield', (): void => {
       );
 
       expect(playerTreasury.value()).equal(expectedTreasury);
+      expect(forecast).equal(expectedTreasury);
     });
   });
 });
